@@ -6,13 +6,14 @@ const { healthCheckSupabase } = require('./config/supabase');
 const { protectSupabase } = require('./middleware/supabaseAuth');
 
 // Load environment variables
+// Vercel injects project environment variables; dotenv remains useful locally.
 dotenv.config();
 
 const app = express();
 
 // Middleware
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  origin: process.env.CORS_ORIGIN || true,
   credentials: true
 }));
 app.use(express.json({ limit: '50mb' }));
@@ -69,10 +70,12 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
-});
+// Run as a regular HTTP server locally; Vercel imports the Express app as a function.
+if (require.main === module) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+  });
+}
 
 module.exports = app;
